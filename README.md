@@ -1,7 +1,8 @@
 # Grupo 2 — TP3: Algoritmo de detección de ofertas
 
 **Diplomatura en Ciencia de Datos · Mentoría ID90Travel 2026**
-Jeremías Taran, Martín Gabriel Gómez, Jael Mataloni, Francisco Cisneros
+
+**Autores: Jeremías Taran, Martín Gabriel Gómez, Jael Mataloni, Francisco Cisneros**
 
 ## Notebook principal
 
@@ -18,7 +19,7 @@ Implementar y evaluar un mecanismo que clasifique si un precio observado es inus
 
 ## Resultado en una línea
 
-El **detector híbrido con cascada de fallback** ($z_{\log} < -1$ y descuento ≥ 20%, contra la historia 2024 del contexto) decide en el **98,9%** de las búsquedas de 2025 con **F1 = 0,764** (precision 0,725, recall 0,806, FPR 5,4%). Un HistGradientBoosting con features exógenas queda apenas por encima (F1 0,770), pero se elige el híbrido por explicabilidad y operabilidad. El detalle está en [`reporte_final.md`](reporte_final.md).
+El **detector híbrido con cascada de fallback** ($z_{\log} < -0{,}875$ y descuento ≥ 20%, contra la historia 2024 del contexto) decide en el **98,9%** de las búsquedas de 2025 con **F1 = 0,795** (precision 0,745, recall 0,853, FPR 5,3%). Supera a un HistGradientBoosting con features exógenas (F1 0,783) y además es explicable y simple de operar. El detalle está en [`reporte_final.md`](reporte_final.md).
 
 ---
 
@@ -26,7 +27,7 @@ El **detector híbrido con cascada de fallback** ($z_{\log} < -1$ y descuento �
 
 **Detector híbrido con cascada de fallback (algoritmo E).**
 
-- **Regla:** `is_deal = (z_log < -1) AND (1 - precio / mediana_contexto >= 0.20)`, con estadísticos calculados sobre la historia del contexto.
+- **Regla:** `is_deal = (z_log < -0.875) AND (1 - precio / mediana_contexto >= 0.20)`, con estadísticos calculados sobre la historia del contexto.
 - **Contexto:** `destino × mes × semana × estadía`
 - **Cascada:** si el contexto no tiene 30 búsquedas independientes, baja a niveles menos específicos: L2 destino×mes×estadía, L3 destino×mes, L4 destino×estadía, L5 destino y L6 país×mes×estadía. Si ninguno alcanza, responde `insufficient_data`.
 
@@ -34,19 +35,19 @@ Lo comparamos contra seis alternativas sobre el test temporal 2025:
 
 | Algoritmo | Precision | Recall | F1 | FPR | Cobertura |
 |---|---:|---:|---:|---:|---:|
-| A Naive aleatorio | 0,151 | 0,151 | 0,151 | 0,150 | 100% |
-| B Naive mediana −20% | 0,375 | 0,965 | 0,540 | 0,285 | 99,8% |
-| C Z-score gaussiano (docente) | 0,783 | 0,461 | 0,580 | 0,023 | 99,8% |
-| D Percentil 10 | 0,760 | 0,718 | 0,738 | 0,040 | 99,8% |
-| **E Híbrido + cascada (elegido)** | **0,725** | **0,806** | **0,764** | **0,054** | **99,8%** |
-| F HistGradientBoosting | 0,756 | 0,785 | 0,770 | 0,045 | 100% |
-| G Random Forest | 0,713 | 0,743 | 0,728 | 0,053 | 100% |
+| A Naive aleatorio | 0,153 | 0,154 | 0,154 | 0,155 | 100% |
+| B Naive mediana −20% | 0,507 | 0,960 | 0,663 | 0,170 | 99,8% |
+| C Z-score gaussiano (docente) | 0,867 | 0,419 | 0,565 | 0,012 | 99,8% |
+| D Percentil 10 | 0,800 | 0,691 | 0,741 | 0,031 | 99,8% |
+| **E Híbrido + cascada (elegido)** | **0,745** | **0,853** | **0,795** | **0,053** | **99,8%** |
+| F HistGradientBoosting | 0,768 | 0,798 | 0,783 | 0,044 | 100% |
+| G Random Forest | 0,688 | 0,740 | 0,713 | 0,061 | 100% |
 
-Por qué E y no F, que tiene un F1 apenas mayor:
+Por qué E y no F (E tiene mayor F1; F tiene algo más de precision, menos FPR y gana al ponderar por demanda: 0,763 contra 0,748):
 - **Explicable.** Cada respuesta trae la mediana de referencia, el descuento, el $z_{\log}$ y el nivel de la cascada.
 - **Pocos datos de entrada.** Solo necesita los campos de la búsqueda. El ML usa `avg_hotel_count`, que no viene en la query.
 - **Fácil de mantener.** Se actualiza recalculando medianas, sin reentrenar.
-- **Mismo comportamiento** frente a descuentos controlados.
+- **Responde bien** a los descuentos controlados.
 
 ### Qué supuestos hace el algoritmo
 
@@ -60,7 +61,7 @@ Por qué E y no F, que tiene un F1 apenas mayor:
 
 - **Split temporal.** Todo se ajusta con check-ins 2024: baselines, corte de outliers, encoders y modelos. Se evalúa sobre 2025.
 - **Etiqueta de referencia.** Es la regla del TP2 aplicada sobre la **distribución realizada del mercado 2025**, que ningún detector ve. La pregunta que se responde es si la historia anticipa qué precios resultan oferta.
-- **Control aleatorio.** Un split 80/20 dentro de 2024 da un F1 de 0,919 para E. Eso muestra cuánto infla la evaluación in-period.
+- **Control aleatorio.** Un split 80/20 dentro de 2024 da un F1 de 0,946 para E. Eso muestra cuánto infla la evaluación in-period.
 - **Casos sintéticos.** Precios fijados en factores de 0,3 a 1,5 de la mediana. La verdad queda definida por construcción.
 - **Test set compartido.** Lo evaluamos de punta a punta a través del servicio de la API.
 - **Anti-leakage.** `price_bucket` no entra al modelo ni al baseline. El ML no recibe mediana, z ni percentiles.
@@ -69,40 +70,44 @@ Por qué E y no F, que tiene un F1 apenas mayor:
 
 | Variante | F1 | Precision | Cobertura |
 |---|---:|---:|---:|
-| Cascada completa (elegida) | 0,764 | 0,725 | 99,8% |
-| Solo contexto TP2, sin fallback | 0,812 | 0,764 | **44,6%** |
-| Cascada sin semana del mes (*post-hoc*) | **0,775** | **0,745** | 99,8% |
-| Cascada sin nivel país | 0,761 | 0,721 | 94,3% |
-| Solo destino | 0,644 | 0,641 | 94,3% |
-| Soporte con `demand_weight ≥ 30` en vez de `n_records` | 0,736 | 0,691 | 100% |
+| Cascada completa (elegida) | 0,795 | 0,745 | 99,8% |
+| Solo contexto TP2, sin fallback | 0,817 | 0,759 | **44,7%** |
+| Cascada sin semana del mes (*post-hoc*) | **0,805** | **0,761** | 99,8% |
+| Cascada sin nivel país | 0,792 | 0,742 | 94,3% |
+| Solo destino | 0,774 | 0,740 | 94,3% |
+| Soporte con `demand_weight ≥ 30` en vez de `n_records` | 0,776 | 0,718 | 100% |
 
-- **La estacionalidad y la estadía importan.** Usar solo el destino pierde 12 puntos de F1.
+- **La estacionalidad y la estadía importan.** Usar solo el destino pierde unos 2 puntos de F1 y 5 puntos de cobertura.
 - **La semana del mes resta.** Con un año de historia, esa celda es demasiado chica y no generaliza al año siguiente. Lo detectamos mirando el test, así que se recomienda validarlo con datos nuevos antes de adoptarlo.
-- **Los umbrales de outliers casi no influyen.** Entre p99 y sin corte, el F1 varía menos de 0,001. El corte p99.9 queda como definitivo.
+- **Los umbrales de outliers casi no influyen.** Entre p99 y sin corte, el F1 varía unos 0,005. El corte p99.9 queda como definitivo.
 
-### Qué limitaciones quedan abiertas
+### Corrección post-devolución (unidad de precio y recalibración)
 
-La mediana para búsquedas de 2 adultos y 1 habitación casi no crece con la cantidad de noches (muestra 300k):
+La mediana para búsquedas de 2 adultos y 1 habitación casi no crece con la cantidad de noches ni con las habitaciones (muestra 300k):
 
 | Noches | 1 | 2 | 3 | 5 | 7 |
 |---|---:|---:|---:|---:|---:|
 | Mediana de `avg_price_average` (USD) | 138 | 153 | 177 | 193 | 208 |
 
-Si el precio fuera el total, debería crecer de forma proporcional. La fórmula de `price_std` que decidimos usar `precio / (noches × habitaciones × personas)`, divide igual por las noches. En ese caso, cuanto más larga la estadía, más barato parece el precio:
+Eso confirma que `avg_price_average` es una **tarifa por noche por habitación**, mientras que la API recibe `price_total` como **total real de la estadía**. En la entrega original ambos lados dividían por `noches × habitaciones × personas`, lo que desinflaba los baselines de entrenamiento y hacía caer el recall cuando un cliente enviaba un total real (hallazgo H3 de la devolución del mentor).
 
-- **Señal en los resultados.** La tasa de ofertas es del 26,3% en estadías largas (más de 5 noches), contra 12,5% en cortas y 14,2% en medias.
-- **Por qué no se corrigió.** Mantuvimos la fórmula por consistencia con la definición acordada.
-- **Corrección propuesta.** `price_std = precio / (habitaciones × personas)`
+Se aplicaron los 6 pasos recomendados por la cátedra (detalle completo en [`correccion_unidad_precio.md`](correccion_unidad_precio.md)):
 
-**Otras limitaciones:**
+- **Convención única (`price_std` = USD por habitación-noche-persona):**
+  - Entrenamiento (`avg_price_average` por noche y habitación): `price_std = avg_price_average / (adults + kids)`
+  - API (`price_total` total de la estadía): `price_std = price_total / (nights × rooms × (adults + kids))`
+- **Umbrales recalibrados** sobre validación ciega estratificada (criterio: máx. F1 con FPR ≤ 5%): `z_log < -0.875` y `descuento ≥ 20%` (`z_log < -1.0` queda como modo conservador con FPR 3,3%).
+- **Resultado en el benchmark robusto del mentor (450 casos etiquetados):** recall `0,389 → 0,622`, F1 `0,528 → 0,734`, precision `0,824 → 0,896`, FPR `0,056 → 0,048`, accuracy `0,722 → 0,820`. Estas cifras usan los artefactos de la muestra; con los del dataset completo dan recall `0,689`, F1 `0,785`, precision `0,912`, FPR `0,044` y accuracy `0,849`.
+
+**Otras limitaciones abiertas:**
 
 1. **No hay categoría de hotel.** El mercado mezcla hoteles económicos y de lujo, y eso infla la dispersión.
-2. **Hay deriva temporal** Los baselines deberían recalcularse con ventana móvil, tener datos de mas años Tambien podria solucionar parte del problema.
+2. **Hay deriva temporal.** Los baselines deberían recalcularse con ventana móvil; tener datos de más años también ayudaría.
 3. **La API sirve baselines de 2024**, para que el test set sea reevaluable sin fuga.
 
 ## Conclusión
 
-Definimos una regla (z logarítmico más descuento mínimo), sobre un contexto con cascada de fallback, detecta ofertas en el año siguiente con F1 0,76 y cobertura del 99%. Rinde igual que un modelo de boosting y es explicable y simple de operar. El cuello de botella ya no es el algoritmo sino **la definición de mercado**:
+Definimos una regla (z logarítmico más descuento mínimo), sobre un contexto con cascada de fallback, detecta ofertas en el año siguiente con F1 0,80 y cobertura del 99%. Supera en F1 a un modelo de boosting y es explicable y simple de operar. El cuello de botella ya no es el algoritmo sino **la definición de mercado**:
 - falta categoría de hotel;
 - los precios derivan entre años.
 
@@ -168,7 +173,7 @@ Sin Docker: `uvicorn api.main:app --port 8000`. La API sirve `artifacts/full` si
   "adults": 2,
   "kids": 0,
   "rooms": 1,
-  "price_total": 30.0
+  "price_total": 150.0
 }
 ```
 
@@ -177,33 +182,33 @@ Sin Docker: `uvicorn api.main:app --port 8000`. La API sirve `artifacts/full` si
 | `country_code` | sí | ISO-3166 alfa-2 |
 | `date_start` | sí | Check-in, formato `YYYY-MM-DD` |
 | `nights`, `adults` | sí | |
-| `price_total` | sí | USD de la estadía, en la misma unidad que `avg_price_average` del dataset (ver *Riesgo principal*) |
+| `price_total` | sí | Precio **TOTAL** de la estadía en USD (todas las noches y habitaciones). La API lo convierte a `price_std = price_total / (nights × rooms × (adults + kids))` |
 | `city`, `state`, `country` | no | Mejoran el mapping |
 | `kids` | no | Por defecto 0 |
 | `rooms` | no | Por defecto 1 |
 
 ### Respuesta
 
-Esta es la respuesta real que devuelve la API con los artefactos del dataset completo:
+Esta es la respuesta real que devuelve la API con los artefactos corregidos:
 
 ```json
 {
   "decision": "deal",
   "is_deal": true,
-  "price_std": 5.0,
-  "baseline_median": 14.7989,
-  "discount": 0.6621,
-  "z_log": -1.3488,
+  "price_std": 25.0,
+  "baseline_median": 54.2143,
+  "discount": 0.5389,
+  "z_log": -1.3063,
   "baseline_level": "L1_dest_mes_semana_estadia",
-  "baseline_n_records": 171.0,
+  "baseline_n_records": 173.0,
   "destination_final": "663",
   "destination_name": "Orlando",
   "is_mapped": true,
-  "explanation": "Oferta: 5.00 USD por habitación-noche-persona está 66% debajo de la mediana de destino × mes × semana × estadía (14.80 USD, 171 búsquedas) y su z_log es -1.35 (umbral -1)."
+  "explanation": "Oferta: 25.00 USD por habitación-noche-persona está 54% debajo de la mediana de destino × mes × semana × estadía (54.21 USD, 173 búsquedas) y su z_log es -1.31 (umbral -0.875)."
 }
 ```
 
-Con `price_total` igual a 40, el descuento es de 55% pero $z_{\log} = -0{,}99$, así que la decisión es `no_deal`. Con 150, también es `no_deal`. El campo `explanation` da el motivo en texto en todos los casos, incluidos `insufficient_data` e `invalid_price`.
+Con `price_total` igual a 210 (`price_std = 35`), el descuento es de 35% pero $z_{\log} = -0{,}80$, así que la decisión es `no_deal`. Con 450 (`price_std = 75`), también es `no_deal`. El campo `explanation` da el motivo en texto en todos los casos, incluidos `insufficient_data` e `invalid_price`.
 
 `decision` puede tomar estos valores:
 

@@ -81,7 +81,7 @@ def sensitivity(train_raw, test_raw, label_test):
     for z in [-0.5, -0.75, -1.0, -1.25, -1.5]:
         add("umbral z_log (descuento >= 20%)", f"z_log < {z}", det.hybrid(test["price_std"].values, base, z_thr=z))
     for d in [0.10, 0.20, 0.30]:
-        add("umbral descuento (z_log < -1)", f">= {int(d * 100)}%", det.hybrid(test["price_std"].values, base, min_disc=d))
+        add(f"umbral descuento (z_log < {config.Z_LOG_THRESHOLD})", f">= {int(d * 100)}%", det.hybrid(test["price_std"].values, base, min_disc=d))
 
     # Outliers: cambia el dato, así que se recalculan baseline Y etiqueta
     for q in [0.99, 0.995, 0.999, None]:

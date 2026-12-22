@@ -31,7 +31,14 @@ class DealDetector:
         self.min_disc = self.params["min_discount"]
 
     def evaluate_frame(self, q):
-        """q: DataFrame con QUERY_FIELDS. Devuelve un DataFrame de respuestas."""
+        """q: DataFrame con QUERY_FIELDS. Devuelve un DataFrame de respuestas.
+
+        Convención de precio: price_total es el TOTAL REAL de la estadía en USD
+        y se convierte a la unidad canónica (USD por habitación-noche-persona)
+        con compute_price_std: price_total / (nights * rooms * persons).
+        Los baselines se entrenaron en esa misma unidad desde la tarifa por
+        noche por habitación del dataset (ver config.py, convención de precio).
+        """
         q = q.copy()
         for c in ["city", "state", "country", "country_code"]:
             if c not in q.columns:

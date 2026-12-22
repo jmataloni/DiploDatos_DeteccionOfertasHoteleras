@@ -1,26 +1,26 @@
 {
   "source": "sample",
-  "n_train": 166781,
-  "n_test": 132501,
-  "n_test_evaluable": 125212,
-  "test_evaluable_pct": 0.9449890944219289,
-  "train_prevalence": 0.1560721331728133,
-  "test_prevalence": 0.15548030540203814,
-  "winsor_cap": 1106.970700000008,
+  "n_train": 167152,
+  "n_test": 132805,
+  "n_test_evaluable": 125538,
+  "test_evaluable_pct": 0.9452806746733933,
+  "train_prevalence": 0.16196819885777544,
+  "test_prevalence": 0.1586531568130765,
+  "winsor_cap": 2326.7334610003836,
   "ml_thresholds": {
-    "F_ml_hist_gradient_boosting": 0.31999999999999995,
-    "G_ml_random_forest": 0.3499999999999999
+    "F_ml_hist_gradient_boosting": 0.41999999999999993,
+    "G_ml_random_forest": 0.32999999999999996
   },
   "ml_val_f1": {
-    "F_ml_hist_gradient_boosting": 0.8366602687140116,
-    "G_ml_random_forest": 0.7543026706231454
+    "F_ml_hist_gradient_boosting": 0.8651035024036103,
+    "G_ml_random_forest": 0.7519497812440555
   },
   "test_set_rows": {
-    "real": 3600,
+    "real": 3564,
     "sintetico": 2400,
     "borde": 11
   },
   "edge_cases_ok": 11,
   "edge_cases_total": 11,
-  "runtime_s": 241.7
+  "runtime_s": 53.0
 }

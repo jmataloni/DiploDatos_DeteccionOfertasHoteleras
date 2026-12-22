@@ -53,6 +53,19 @@ def test_metrics_ignore_undecided_and_unlabeled():
     assert m["precision"] == 1.0 and m["recall"] == 0.5
 
 
+def test_price_unit_convention_train_vs_api():
+    """Un mismo caso codificado como total de estadía o como tarifa por noche
+    por habitación produce el mismo price_std: es la convención única de precio
+    (corrección P0 pedida por el mentor)."""
+    from hotel_deals.data import compute_price_std, compute_price_std_from_nightly
+    nightly_per_room, nights, rooms, adults, kids = 180.0, 4, 2, 2, 1
+    via_total = compute_price_std(nightly_per_room * nights * rooms, nights, rooms, adults, kids)
+    via_nightly = compute_price_std_from_nightly(nightly_per_room, adults, kids)
+    assert via_total == pytest.approx(via_nightly)
+    # y equivale a tarifa por noche por habitación / personas
+    assert via_total == pytest.approx(180.0 / 3)
+
+
 @pytest.fixture(scope="module")
 def client():
     from fastapi.testclient import TestClient
@@ -88,6 +101,21 @@ class TestAPI:
         base = {"city": "Miami", "country_code": "US", "date_start": "2025-01-01", "adults": 2}
         assert client.post("/evaluate", json={**base, "nights": 0, "price_total": 200}).json()["decision"] == "invalid_input"
         assert client.post("/evaluate", json={**base, "nights": 2, "price_total": 1}).json()["decision"] == "invalid_price"
+
+    def test_missing_required_field_returns_422(self, client):
+        r = client.post("/evaluate", json={"country_code": "US", "date_start": "2025-01-01",
+                                           "nights": 2, "adults": 2})
+        assert r.status_code == 422
+
+    def test_unit_consistency_api_level(self, client):
+        """Total real = tarifa_noche_hab x noches x habitaciones: price_std debe ser
+        tarifa_noche_hab / personas (consistencia de unidad extremo a extremo)."""
+        q = {"city": "Miami Beach", "state": "Florida", "country": "United States", "country_code": "US",
+             "date_start": "2025-07-10", "nights": 3, "adults": 2, "kids": 1, "rooms": 2,
+             "price_total": 120.0 * 3 * 2}
+        r = client.post("/evaluate", json=q).json()
+        assert r["price_std"] == pytest.approx(120.0 / 3, abs=1e-3)
+        assert r["decision"] in {"deal", "no_deal", "insufficient_data"}
 
     def test_batch_matches_single(self, client):
         q = {"city": "Cancun", "country_code": "MX", "date_start": "2025-03-10", "nights": 4, "adults": 2,

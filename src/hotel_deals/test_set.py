@@ -41,7 +41,9 @@ def build_real(test, per_stratum=150, seed=config.SEED):
     strata = ["tier", "stay_duration", "is_deal"]
     sample = (lab.groupby(strata, group_keys=False)
               .apply(lambda g: g.sample(min(len(g), per_stratum), random_state=seed)))
-    q = _to_query(sample, sample["avg_price_average"])
+    # avg_price_average es tarifa por noche por habitación: el total real de la
+    # estadía (convención de la API) es tarifa x noches x habitaciones.
+    q = _to_query(sample, sample["avg_price_average"] * sample["nights"] * sample["number_of_rooms"])
     q["case_type"] = "real"
     q["expected_is_deal"] = sample["is_deal"].values
     q["expected_decision"] = np.where(sample["is_deal"].values == 1, "deal", "no_deal")
@@ -55,6 +57,8 @@ def build_synthetic(test, n_base=300, seed=config.SEED):
     base = (lab.groupby("tier", group_keys=False)
             .apply(lambda g: g.sample(min(len(g), n_base // 4), random_state=seed)))
     persons = base["number_of_adults"] + base["number_of_kids"]
+    # p_std está en la unidad canónica (USD por habitación-noche-persona):
+    # el total equivalente es p_std x noches x habitaciones x personas.
     mult = (base["nights"] * base["number_of_rooms"] * persons).values
     std_log = np.maximum(base["oracle_base_std_log"].fillna(0).values, config.MIN_STD_LOG)
     blocks, internal = [], []

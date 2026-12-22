@@ -127,7 +127,7 @@ print(f"Train (check-in 2024): {S['n_train']:,} búsquedas | Test (check-in 2025
 #
 # No existe una etiqueta "esto fue una oferta". Se usa la regla adoptada en el TP2, pero aplicada sobre la **distribución realizada del mercado en el período evaluado**:
 #
-# $$\text{is\_deal} = \left(z_{\log}^{(2025)} < -1\right) \land \left(1 - \frac{\text{price\_std}}{\text{mediana}^{(2025)}_{\text{contexto}}} \ge 0{,}20\right)$$
+# $$\text{is\_deal} = \left(z_{\log}^{(2025)} < -0{,}875\right) \land \left(1 - \frac{\text{price\_std}}{\text{mediana}^{(2025)}_{\text{contexto}}} \ge 0{,}20\right)$$
 #
 # Lo que se evalúa entonces es: **¿la historia 2024 permite anticipar qué precios resultan oferta en el mercado 2025?** Los detectores nunca ven la mediana ni el desvío de 2025.
 #
@@ -197,7 +197,7 @@ plt.show()
 # | B | Naive por mediana | precio ≤ 80% de la mediana histórica del contexto | sí |
 # | C | Z-score gaussiano (docente) | $z < -1$ | sí |
 # | D | Percentil 10 | precio < p10 histórico del contexto | sí |
-# | **E** | **Híbrido (propuesto)** | $z_{\log} < -1$ y descuento ≥ 20% | **sí** |
+# | **E** | **Híbrido (propuesto)** | $z_{\log} < -0{,}875$ y descuento ≥ 20% | **sí** |
 # | E2 | Híbrido sin semana (*post-hoc*) | igual a E, con la cascada desde L2 | sí (L2..L6) |
 # | F | HistGradientBoosting | features exógenas* | no (decide siempre) |
 # | G | Random Forest | features exógenas* | no (decide siempre) |
@@ -295,9 +295,9 @@ plt.show()
 # %% [markdown]
 # **Lectura.**
 #
-# - Con la dispersión real de los mercados, un precio 30% por debajo de la mediana **no** es estadísticamente anómalo. Según la propia definición, solo una fracción mínima de esos casos es oferta. Los mercados mezclan categorías de hotel, y un -30% suele ser simplemente un hotel económico. La definición recién marca oferta de forma consistente con descuentos de **60% o más** (factor ≤ 0.4).
-# - E y F siguen bien esa curva: marcan casi todo en 0.3, muy poco en 0.7 y prácticamente nada en precios iguales o mayores a la mediana. Random Forest responde peor al precio.
-# - La regla naive por mediana marca el -30%, pero también marca como oferta una parte de los precios **iguales** a la mediana 2025: el mercado se movió respecto de 2024 (ver sección 10).
+# - Con la dispersión real de los mercados, un precio 30% por debajo de la mediana es un **caso límite**: según la propia definición es oferta el 36% de las veces y E marca el 44%. Los mercados mezclan categorías de hotel. Con descuentos del **50% o más** (factor ≤ 0.5) E marca más del 90%.
+# - E y F siguen la forma de esa curva: marcan casi todo en 0.3, menos de la mitad en 0.7 y prácticamente nada en precios iguales o mayores a la mediana. Random Forest responde peor al precio.
+# - La regla naive por mediana marca casi siempre el -30%, pero también marca como oferta una parte de los precios **iguales** a la mediana 2025: el mercado se movió respecto de 2024 (ver sección 10).
 
 # %% [markdown]
 # ## 9. Test set 
@@ -339,7 +339,7 @@ for g, title in [("base_level", "Nivel de la cascada"), ("tier", "Tipo de destin
 display(R["error_profile"].round(3))
 
 # %% [markdown]
-# **Otros patrones:** el híbrido rinde mejor en los 50 destinos principales que en la cola y en las ciudades sin mapeo. Los niveles de fallback que mezclan estadías (L3 destino × mes, L5 destino) tienen el doble de FPR que el resto. Noviembre y diciembre pierden recall, lo que es consistente con que el último tramo de 2025 tenga menos historia comparable.
+# **Otros patrones:** el híbrido rinde mejor en los 50 destinos principales que en la cola y en las ciudades sin mapeo. El FPR se mantiene entre 4,6% y 6,2% en todos los niveles de la cascada. Diciembre tiene la precision y el recall más bajos del año.
 #
 # Los errores no vienen de precios ambiguos cerca del umbral, sino de **deriva del mercado entre años**:
 #
@@ -378,7 +378,7 @@ for col, c, lab in [("precision", BLUE, "Precision"), ("recall", ORANGE, "Recall
     ax.plot(zt["z"], zt[col], color=c, lw=2, marker="o", ms=5)
     ax.annotate(lab, (zt["z"].iloc[-1], zt[col].iloc[-1]), xytext=(6, 0), textcoords="offset points",
                 color=INK, fontsize=9, va="center")
-ax.axvline(-1.0, color="#c3c2b7", lw=1)
+ax.axvline(-0.875, color="#c3c2b7", lw=1)
 ax.set_xlabel("Umbral de z_log (más negativo = más exigente)")
 ax.set_title("Trade-off precision / recall del híbrido según el umbral", loc="left", color=INK)
 ax.invert_xaxis()
@@ -388,15 +388,15 @@ plt.show()
 # %% [markdown]
 # **Lecturas de la sensibilidad:**
 #
-# 1. **Soporte mínimo:** bajar a 10 búsquedas aumenta cobertura pero degrada precision (baselines ruidosos); subir a 100 pierde cobertura sin mejorar. 30 queda en el punto de equilibrio.
+# 1. **Soporte mínimo:** bajar a 10 búsquedas aumenta apenas la cobertura y degrada la precision; de 30 en adelante el F1 casi no cambia y con 100 se pierde cobertura. Se mantiene 30.
 # 2. **`demand_weight` vs `n_records`:** contar demanda ponderada infla el soporte con búsquedas repetidas y empeora precision y FPR. Esto confirma la decisión de contar búsquedas independientes.
 # 3. **Contexto:**
 #    - Sin fallback (solo L1) se gana precision, pero se decide sobre menos de la mitad de los casos.
 #    - **Sacar la semana del mes mejora el resultado** (más precision y menos FPR, mismo recall). Con un año de historia, la celda con semana es más chica y más ruidosa, y no generaliza al año siguiente. Es la variante E2: se recomienda adoptarla después de validarla con datos nuevos.
-#    - Usar solo el destino empeora fuerte: la estacionalidad y la estadía sí importan.
+#    - Usar solo el destino empeora el F1 y la cobertura: la estacionalidad y la estadía aportan.
 #    - El nivel país aporta unos 5 puntos de cobertura sin perder calidad.
-# 4. **Descuento mínimo:** con la dispersión observada, $z_{\log} < -1$ ya implica descuentos mayores al 20-30%, así que la condición de descuento **prácticamente no cambia decisiones** en este dataset. Se conserva como salvaguarda para mercados de tarifa plana.
-# 5. **Outliers:** el umbral de winsorización prácticamente no mueve las métricas, porque la regla se apoya en medianas y en log. **Se cierra el p99.9 como definitivo.**
+# 4. **Descuento mínimo:** su efecto es chico: exigir 30% en vez de 20% sube el F1 de 0,795 a 0,802. Se conserva 20% como regla de negocio.
+# 5. **Outliers:** el umbral de winsorización mueve poco las métricas, porque la regla se apoya en medianas y en log. **Se cierra el p99.9 como definitivo.**
 
 # %% [markdown]
 # ## 12. Decisión final
@@ -414,18 +414,18 @@ print()
 print(f"Cobertura operativa del híbrido sobre todas las búsquedas 2025: {pct(op_cov)}")
 
 # %% [markdown]
-# **Cómo se lee la comparación con el ML.** En el dataset completo, HistGradientBoosting (F) queda **apenas por encima** de E: F1 +0,006 y unos 3 puntos más de precision. Ponderando por demanda la diferencia es mayor. El ML es un competidor real, no un relleno. Aun así se elige E, por razones de producto que las métricas no capturan:
+# **Cómo se lee la comparación con el ML.** En el dataset completo, E supera a HistGradientBoosting (F) en F1 (0,795 contra 0,783). F tiene unos 2 puntos más de precision, menos FPR y gana al ponderar por demanda (0,763 contra 0,748). El ML es un competidor real. Se elige E por el F1 y por razones de producto:
 #
 # **Por qué E:**
 #
-# 1. **Rendimiento equivalente:** F1 0,76 contra 0,77, con el mismo comportamiento frente a los descuentos controlados (sección 8).
-# 2. **Explicable:** cada respuesta trae la mediana de referencia, el descuento, el $z_{\log}$ y el nivel de la cascada. Un "es oferta porque está 55% debajo de la mediana de Miami en julio para estadías cortas" se puede mostrar al usuario; una probabilidad de un modelo, no.
+# 1. **Rendimiento:** F1 0,80 contra 0,78, y responde bien a los descuentos controlados (sección 8).
+# 2. **Explicable:** cada respuesta trae la mediana de referencia, el descuento, el $z_{\log}$ y el nivel de la cascada. Un "es oferta porque está 54% debajo de la mediana de Miami en julio para estadías cortas" se puede mostrar al usuario; una probabilidad de un modelo, no.
 # 3. **Operable:** solo necesita los campos de la búsqueda. El ML usa `avg_hotel_count`, que no viene en la query del usuario, y requiere reentrenar y recalibrar el umbral. E se actualiza recalculando medianas.
 # 4. **Robusto:** nunca falla. Cuando no hay soporte responde `insufficient_data` en lugar de inventar.
 #
 # **Alternativas descartadas:**
 #
-# - **C (z gaussiano):** muy preciso pero detecta solo un tercio de las ofertas.
+# - **C (z gaussiano):** muy preciso pero detecta menos de la mitad de las ofertas.
 # - **D (percentil 10):** buena precision, pero impone una cuota fija por mercado.
 # - **B (mediana -20%):** recall alto con FPR inaceptable.
 # - **F (HistGB):** queda como alternativa si el producto acepta una respuesta no explicable y puede proveer `avg_hotel_count`. Queda como alternativa para trabajo futuro.
@@ -437,17 +437,13 @@ print(f"Cobertura operativa del híbrido sobre todas las búsquedas 2025: {pct(o
 # %% [markdown]
 # ## 13. Limitaciones y trabajo futuro
 #
-# ### Riesgo principal: unidad de `avg_price_average`
+# ### Unidad de `avg_price_average` (resuelto)
 #
-# La evidencia indica que `avg_price_average` es una **tarifa por noche**, no el total de la estadía. Para búsquedas de 2 adultos y 1 habitación (muestra 300k), la mediana casi no crece con las noches:
+# `avg_price_average` es una **tarifa por noche y por habitación**. Para búsquedas de 2 adultos y 1 habitación (muestra 300k), la mediana casi no crece con las noches:
 #
 # | Noches | 1 | 2 | 3 | 5 | 7 |
 # |---|---:|---:|---:|---:|---:|
 # | Mediana de `avg_price_average` (USD) | 138 | 153 | 177 | 193 | 208 |
 #
-# Si fuera el total, 7 noches deberían costar unas 7 veces lo que cuesta 1. La fórmula heredada del TP2, `precio / (noches × habitaciones × personas)`, divide igual por las noches. Así abarata artificialmente las estadías largas, y eso se ve en la sección 10: la tasa de ofertas es del **26,3% en estadías largas contra 12,5% en cortas**.
-#
-# Incluir `stay_duration` en el contexto atenúa el problema, porque nunca se compara 1 noche contra 10. Pero no lo elimina dentro de cada tramo (3 contra 5 noches, 6 contra 14).
-#
-# **Decisión:** se mantiene la fórmula por consistencia con la definición acordada. Si se confirma que el campo es por noche, la corrección es `price_std = precio / (habitaciones × personas)`.
+# La fórmula original dividía además por noches y habitaciones. Ahora el entrenamiento usa `price_std = avg_price_average / personas` y la API `price_total / (noches × habitaciones × personas)`. La tasa marcada en estadías largas (16%) ya no supera a la de las cortas (18%). Ver `correccion_unidad_precio.md`.
 #

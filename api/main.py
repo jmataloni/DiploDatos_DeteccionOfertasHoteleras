@@ -40,7 +40,9 @@ class Query(BaseModel):
     adults: int = Field(..., examples=[2])
     kids: int = Field(0, examples=[0])
     rooms: int = Field(1, examples=[1])
-    price_total: float = Field(..., description="Precio total de la estadía en USD", examples=[540.0])
+    price_total: float = Field(..., description="Precio TOTAL de la estadía en USD (todas las noches y "
+                               "habitaciones). El sistema lo normaliza a USD por habitación-noche-persona "
+                               "dividiendo por noches x habitaciones x personas.", examples=[540.0])
 
 
 class Response(BaseModel):

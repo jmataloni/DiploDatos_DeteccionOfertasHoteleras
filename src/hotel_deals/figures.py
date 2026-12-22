@@ -174,8 +174,8 @@ def umbral_zlog(T):
             ax.plot(z["z"], z[col], color=c, lw=2, marker="o", ms=6)
             ax.annotate(lab, (z["z"].iloc[-1], z[col].iloc[-1]), xytext=(8, 0), textcoords="offset points",
                         color=INK, fontsize=9, va="center")
-        ax.axvline(-1.0, color="#c3c2b7", lw=1)
-        ax.text(-1.0, 1.0, " umbral elegido", color=MUTED, fontsize=8, va="top")
+        ax.axvline(config.Z_LOG_THRESHOLD, color="#c3c2b7", lw=1)
+        ax.text(config.Z_LOG_THRESHOLD, 1.0, " umbral elegido", color=MUTED, fontsize=8, va="top")
         ax.invert_xaxis()
         ax.set_ylabel("Valor de la métrica")
         ax.set_xlabel("Umbral de z_log (más negativo = más exigente)")

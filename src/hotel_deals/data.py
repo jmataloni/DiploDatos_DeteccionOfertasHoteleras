@@ -34,10 +34,39 @@ def load_raw(source="sample"):
     raise ValueError(f"source desconocido: {source}")
 
 
+def persons_total(adults, kids):
+    """Personas de la búsqueda (kids nulo cuenta como 0)."""
+    return np.asarray(adults) + np.nan_to_num(np.asarray(kids, dtype=float))
+
+
 def compute_price_std(price_total, nights, rooms, adults, kids):
-    """USD por habitación-noche-persona (definición TP2)."""
-    persons = np.asarray(adults) + np.nan_to_num(np.asarray(kids, dtype=float))
-    return np.asarray(price_total, dtype=float) / (np.asarray(nights) * np.asarray(rooms) * persons)
+    """Convierte el TOTAL de la estadía a la unidad canónica (convención de la API).
+
+    Unidad canónica: USD por habitación-noche-persona
+    price_std = price_total / (nights * rooms * persons).
+
+    Es la fórmula que usa el servicio/API, donde el precio de entrada es el
+    total real de la estadía (todas las noches y todas las habitaciones).
+    """
+    return (np.asarray(price_total, dtype=float)
+            / (np.asarray(nights) * np.asarray(rooms) * persons_total(adults, kids)))
+
+
+def compute_price_std_from_nightly(avg_price_average, adults, kids):
+    """Convierte la tarifa cruda del dataset a la unidad canónica (convención de entrenamiento).
+
+    avg_price_average es una tarifa POR NOCHE y POR HABITACIÓN, no el total
+    de la estadía (evidencia: su mediana casi no crece con la cantidad de
+    noches y es plana contra la cantidad de habitaciones). Por eso la unidad
+    canónica se obtiene dividiendo SOLO por las personas:
+
+    price_std = avg_price_average / persons
+
+    Antes de la corrección post-mentoría se dividía además por
+    nights * rooms: eso desinflaba price_std ~nights*rooms veces y sesgaba
+    la comparación contra los baselines (subdetección de ofertas).
+    """
+    return np.asarray(avg_price_average, dtype=float) / persons_total(adults, kids)
 
 
 def clean(df):
@@ -57,10 +86,10 @@ def clean(df):
     funnel.append(("Denominadores válidos y noches <= 30", len(df)))
 
     df = df[(df["avg_price_average"] > 0) & (df["avg_price_average"] <= config.MAX_PRICE_RAW)].copy()
-    funnel.append(("Precio total en (0, 50.000] USD", len(df)))
+    funnel.append(("Tarifa por noche por habitación en (0, 50.000] USD", len(df)))
 
-    df["price_std"] = compute_price_std(df["avg_price_average"], df["nights"], df["number_of_rooms"],
-                                        df["number_of_adults"], df["number_of_kids"])
+    df["price_std"] = compute_price_std_from_nightly(df["avg_price_average"],
+                                                     df["number_of_adults"], df["number_of_kids"])
     df = df[df["price_std"] >= config.PRICE_STD_FLOOR].copy()
     funnel.append((f"price_std >= {config.PRICE_STD_FLOOR:.0f} USD (piso de error)", len(df)))
     return df, pd.DataFrame(funnel, columns=["etapa", "filas"])

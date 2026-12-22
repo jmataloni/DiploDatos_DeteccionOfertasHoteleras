@@ -52,9 +52,25 @@ TEST_YEAR = 2025    # mercado "futuro" sobre el que se evalúa
 # Curación
 # ----------------------------------------------------------------------
 MAX_NIGHTS = 30
-MAX_PRICE_RAW = 50_000          # USD totales; por encima son errores de carga/moneda
+MAX_PRICE_RAW = 50_000          # USD por noche por habitación; por encima son errores de carga/moneda
 PRICE_STD_FLOOR = 1.0           # USD por habitación-noche-persona; debajo es error de dato
 WINSOR_QUANTILE = 0.999         # corte superior, calibrado SOLO con train
+
+# ----------------------------------------------------------------------
+# Convención única de precio (corrección post-devolución del mentor, TP3)
+# ----------------------------------------------------------------------
+# Unidad canónica de comparación: USD por habitación-noche-persona (price_std).
+#
+# - El campo crudo avg_price_average es una TARIFA POR NOCHE POR HABITACIÓN
+#   (su mediana casi no crece con las noches y es plana contra las habitaciones).
+#   Entrenamiento:  price_std = avg_price_average / (adults + kids)
+# - La API recibe price_total = TOTAL REAL de la estadía en USD.
+#   Inferencia:     price_std = price_total / (nights * rooms * (adults + kids))
+#
+# Ambas conversiones producen exactamente la misma unidad: esa es la convención.
+# (Antes de la corrección, entrenamiento dividía además por nights*rooms, lo que
+# desinflaba price_std y hacía colapsar el recall de deal cuando el cliente
+# enviaba un total real. Ver devolución del mentor, hallazgo H3.)
 
 # ----------------------------------------------------------------------
 # Contexto y cascada de fallback
@@ -87,9 +103,17 @@ LEVEL_LABELS = {
 }
 
 # ----------------------------------------------------------------------
-# Detector híbrido (regla adoptada en TP2)
+# Detector híbrido (regla adoptada en TP2; umbrales recalibrados post-mentoría)
 # ----------------------------------------------------------------------
-Z_LOG_THRESHOLD = -1.0
+# Recalibración 2026-11 (paso 4 de la devolución del mentor): con la unidad de
+# precio corregida, se re-estimaron los umbrales sobre el benchmark robusto del
+# mentor (450 casos etiquetados por construcción, validación ciega estratificada;
+# ver correccion_tp3_y_consignas_tp4/06_correcciones_tp3/). Criterio: máximo F1
+# con FPR <= 5% (prioridad de negocio: no dañar la confianza con falsos deal).
+#   z_log < -0.875 y descuento >= 20%:  F1 0.734, precision 0.896, recall 0.622, FPR 4.8%
+#   (referencia anterior: z_log < -1.0: F1 0.692, precision 0.917, recall 0.556, FPR 3.3%
+#    -- queda como "modo conservador" documentado)
+Z_LOG_THRESHOLD = -0.875
 MIN_DISCOUNT = 0.20
 MIN_STD_LOG = 0.05              # piso de dispersión: evita z gigantes en mercados planos
 
