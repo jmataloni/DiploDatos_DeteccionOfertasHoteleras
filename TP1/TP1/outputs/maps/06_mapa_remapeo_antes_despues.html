@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_37afee73b19e61549648d5a9059fc38b {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+</head>
+<body>
+    
+    
+            <div class="folium-map" id="map_37afee73b19e61549648d5a9059fc38b" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_37afee73b19e61549648d5a9059fc38b = L.map(
+                "map_37afee73b19e61549648d5a9059fc38b",
+                {
+                    center: [38.0, -97.0],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 4,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_08297d722666387c54bee55f2eaba2b9 = L.tileLayer(
+                "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 20,
+  "maxNativeZoom": 20,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors \u0026copy; \u003ca href=\"https://carto.com/attributions\"\u003eCARTO\u003c/a\u003e",
+  "subdomains": "abcd",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_08297d722666387c54bee55f2eaba2b9.addTo(map_37afee73b19e61549648d5a9059fc38b);
+        
+    
+            var poly_line_4ce512462f9183b91b737d801009e762 = L.polyline(
+                [[33.96646256817367, -118.1659810456], [33.96605218357031, -117.88341714375584]],
+                {"bubblingMouseEvents": true, "color": "red", "dashArray": "5, 5", "dashOffset": null, "fill": false, "fillColor": "red", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.8, "smoothFactor": 1.0, "stroke": true, "weight": 2.5}
+            ).addTo(map_37afee73b19e61549648d5a9059fc38b);
+        
+    
+        var popup_5bb673cf67d58babfc65fcd03dd87561 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_c4e2332f87f34fdc6b877c0e5bc3f7bb = $(`<div id="html_c4e2332f87f34fdc6b877c0e5bc3f7bb" style="width: 100.0%; height: 100.0%;">Anterior: Bell Gardens -> Anaheim & Buena Park (26.1 km)</div>`)[0];
+                popup_5bb673cf67d58babfc65fcd03dd87561.setContent(html_c4e2332f87f34fdc6b877c0e5bc3f7bb);
+            
+        
+
+        poly_line_4ce512462f9183b91b737d801009e762.bindPopup(popup_5bb673cf67d58babfc65fcd03dd87561)
+        ;
+
+        
+    
+    
+            var poly_line_456fd843c6aa784f6dd9be81888c79cd = L.polyline(
+                [[33.96646256817367, -118.1659810456], [33.838086138296674, -118.18912437573385]],
+                {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "green", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.9, "smoothFactor": 1.0, "stroke": true, "weight": 3}
+            ).addTo(map_37afee73b19e61549648d5a9059fc38b);
+        
+    
+        var popup_c49d4f6fe225171022abdf98196f1ca1 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_a9c007fce7722eadd871112b1476a545 = $(`<div id="html_a9c007fce7722eadd871112b1476a545" style="width: 100.0%; height: 100.0%;">Nuevo: Bell Gardens -> Long Beach (14.4 km)</div>`)[0];
+                popup_c49d4f6fe225171022abdf98196f1ca1.setContent(html_a9c007fce7722eadd871112b1476a545);
+            
+        
+
+        poly_line_456fd843c6aa784f6dd9be81888c79cd.bindPopup(popup_c49d4f6fe225171022abdf98196f1ca1)
+        ;
+
+        
+    
+    
+            var circle_marker_96760f4280001246842a4eafd7bc15a1 = L.circleMarker(
+                [33.96646256817367, -118.1659810456],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5, "stroke": true, "weight": 3}
+            ).addTo(map_37afee73b19e61549648d5a9059fc38b);
+        
+    
+        var popup_b0cc29b4c4da28796398f3cbdec126e6 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_f89df1f0c0c3c11d207f994dfbde6d3d = $(`<div id="html_f89df1f0c0c3c11d207f994dfbde6d3d" style="width: 100.0%; height: 100.0%;">Ciudad: Bell Gardens</div>`)[0];
+                popup_b0cc29b4c4da28796398f3cbdec126e6.setContent(html_f89df1f0c0c3c11d207f994dfbde6d3d);
+            
+        
+
+        circle_marker_96760f4280001246842a4eafd7bc15a1.bindPopup(popup_b0cc29b4c4da28796398f3cbdec126e6)
+        ;
+
+        
+    
+    
+            var poly_line_8cab3bf38e434d537f8fe007c95ae53b = L.polyline(
+                [[34.14056034964387, -118.0285830752206], [33.96605218357031, -117.88341714375584]],
+                {"bubblingMouseEvents": true, "color": "red", "dashArray": "5, 5", "dashOffset": null, "fill": false, "fillColor": "red", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.8, "smoothFactor": 1.0, "stroke": true, "weight": 2.5}
+            ).addTo(map_37afee73b19e61549648d5a9059fc38b);
+        
+    
+        var popup_e81aad53e907dd08c3a80f661bf961de = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_267dc2ffead0d481577f10d6cdd882c5 = $(`<div id="html_267dc2ffead0d481577f10d6cdd882c5" style="width: 100.0%; height: 100.0%;">Anterior: Arcadia -> Anaheim & Buena Park (23.6 km)</div>`)[0];
+                popup_e81aad53e907dd08c3a80f661bf961de.setContent(html_267dc2ffead0d481577f10d6cdd882c5);
+            
+        
+
+        poly_line_8cab3bf38e434d537f8fe007c95ae53b.bindPopup(popup_e81aad53e907dd08c3a80f661bf961de)
+        ;
+
+        
+    
+    
+            var poly_line_54ca22a6ade9f062bbae4d0fce827237 = L.polyline(
+                [[34.14056034964387, -118.0285830752206], [34.07339019357989, -118.31027686030629]],
+                {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "green", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.9, "smoothFactor": 1.0, "stroke": true, "weight": 3}
+            ).addTo(map_37afee73b19e61549648d5a9059fc38b);
+        
+    
+        var popup_8df5a198b2963c557a88c1965997d760 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_46fc30f5fceece3846f5742d0e132c02 = $(`<div id="html_46fc30f5fceece3846f5742d0e132c02" style="width: 100.0%; height: 100.0%;">Nuevo: Arcadia -> Los Angeles (27.0 km)</div>`)[0];
+                popup_8df5a198b2963c557a88c1965997d760.setContent(html_46fc30f5fceece3846f5742d0e132c02);
+            
+        
+
+        poly_line_54ca22a6ade9f062bbae4d0fce827237.bindPopup(popup_8df5a198b2963c557a88c1965997d760)
+        ;
+
+        
+    
+    
+            var circle_marker_c70df2c92698dea57250ef5747081543 = L.circleMarker(
+                [34.14056034964387, -118.0285830752206],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5, "stroke": true, "weight": 3}
+            ).addTo(map_37afee73b19e61549648d5a9059fc38b);
+        
+    
+        var popup_9e18221124569a0718445093edec7162 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_83072f817f8855e29434ff6d40ba4bda = $(`<div id="html_83072f817f8855e29434ff6d40ba4bda" style="width: 100.0%; height: 100.0%;">Ciudad: Arcadia</div>`)[0];
+                popup_9e18221124569a0718445093edec7162.setContent(html_83072f817f8855e29434ff6d40ba4bda);
+            
+        
+
+        circle_marker_c70df2c92698dea57250ef5747081543.bindPopup(popup_9e18221124569a0718445093edec7162)
+        ;
+
+        
+    
+    
+            var poly_line_db8764042711c191fb4b22c049599888 = L.polyline(
+                [[34.1192804576416, -117.907990460204], [33.96605218357031, -117.88341714375584]],
+                {"bubblingMouseEvents": true, "color": "red", "dashArray": "5, 5", "dashOffset": null, "fill": false, "fillColor": "red", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.8, "smoothFactor": 1.0, "stroke": true, "weight": 2.5}
+            ).addTo(map_37afee73b19e61549648d5a9059fc38b);
+        
+    
+        var popup_f8eb4d047b411473f1f7ed3e31d6fdd4 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_e84d8e00b5f0150c740bd89d29dbcc7b = $(`<div id="html_e84d8e00b5f0150c740bd89d29dbcc7b" style="width: 100.0%; height: 100.0%;">Anterior: Azusa -> Anaheim & Buena Park (17.2 km)</div>`)[0];
+                popup_f8eb4d047b411473f1f7ed3e31d6fdd4.setContent(html_e84d8e00b5f0150c740bd89d29dbcc7b);
+            
+        
+
+        poly_line_db8764042711c191fb4b22c049599888.bindPopup(popup_f8eb4d047b411473f1f7ed3e31d6fdd4)
+        ;
+
+        
+    
+    
+            var poly_line_3368b5a9de592d0b19d7c5e5e7a503d8 = L.polyline(
+                [[34.1192804576416, -117.907990460204], [33.89704319048747, -118.31414858991027]],
+                {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "green", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.9, "smoothFactor": 1.0, "stroke": true, "weight": 3}
+            ).addTo(map_37afee73b19e61549648d5a9059fc38b);
+        
+    
+        var popup_6a8650f6fd9f5011355a93079643d6fb = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_d35f1b3d0cc95ddd9e70d42d9b274ad9 = $(`<div id="html_d35f1b3d0cc95ddd9e70d42d9b274ad9" style="width: 100.0%; height: 100.0%;">Nuevo: Azusa -> Redondo Beach (44.9 km)</div>`)[0];
+                popup_6a8650f6fd9f5011355a93079643d6fb.setContent(html_d35f1b3d0cc95ddd9e70d42d9b274ad9);
+            
+        
+
+        poly_line_3368b5a9de592d0b19d7c5e5e7a503d8.bindPopup(popup_6a8650f6fd9f5011355a93079643d6fb)
+        ;
+
+        
+    
+    
+            var circle_marker_51307c9bb62027035fd45efc14b99a67 = L.circleMarker(
+                [34.1192804576416, -117.907990460204],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5, "stroke": true, "weight": 3}
+            ).addTo(map_37afee73b19e61549648d5a9059fc38b);
+        
+    
+        var popup_1a70eaa42b8802c38ff4c81b07c7b752 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_a1dc248202645a72f9687f8cc459abe2 = $(`<div id="html_a1dc248202645a72f9687f8cc459abe2" style="width: 100.0%; height: 100.0%;">Ciudad: Azusa</div>`)[0];
+                popup_1a70eaa42b8802c38ff4c81b07c7b752.setContent(html_a1dc248202645a72f9687f8cc459abe2);
+            
+        
+
+        circle_marker_51307c9bb62027035fd45efc14b99a67.bindPopup(popup_1a70eaa42b8802c38ff4c81b07c7b752)
+        ;
+
+        
+    
+    
+            var poly_line_366aa97257957d13f7f3091e77331f93 = L.polyline(
+                [[33.96627573454433, -118.16672150026857], [33.96605218357031, -117.88341714375584]],
+                {"bubblingMouseEvents": true, "color": "red", "dashArray": "5, 5", "dashOffset": null, "fill": false, "fillColor": "red", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.8, "smoothFactor": 1.0, "stroke": true, "weight": 2.5}
+            ).addTo(map_37afee73b19e61549648d5a9059fc38b);
+        
+    
+        var popup_16d996c151d63c7ba8a297bd91665156 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_2e63a5a7518796fe03cdcd397be541fc = $(`<div id="html_2e63a5a7518796fe03cdcd397be541fc" style="width: 100.0%; height: 100.0%;">Anterior: Bell Gardens -> Anaheim & Buena Park (26.1 km)</div>`)[0];
+                popup_16d996c151d63c7ba8a297bd91665156.setContent(html_2e63a5a7518796fe03cdcd397be541fc);
+            
+        
+
+        poly_line_366aa97257957d13f7f3091e77331f93.bindPopup(popup_16d996c151d63c7ba8a297bd91665156)
+        ;
+
+        
+    
+    
+            var poly_line_4d1d6b3d5ad7f714f63dd6780b155ae5 = L.polyline(
+                [[33.96627573454433, -118.16672150026857], [33.838086138296674, -118.18912437573385]],
+                {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "green", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.9, "smoothFactor": 1.0, "stroke": true, "weight": 3}
+            ).addTo(map_37afee73b19e61549648d5a9059fc38b);
+        
+    
+        var popup_236b7062b48c78e9d393bac0ac028fa7 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_59938cdaecd83a3cd2be505ad274513d = $(`<div id="html_59938cdaecd83a3cd2be505ad274513d" style="width: 100.0%; height: 100.0%;">Nuevo: Bell Gardens -> Long Beach (14.4 km)</div>`)[0];
+                popup_236b7062b48c78e9d393bac0ac028fa7.setContent(html_59938cdaecd83a3cd2be505ad274513d);
+            
+        
+
+        poly_line_4d1d6b3d5ad7f714f63dd6780b155ae5.bindPopup(popup_236b7062b48c78e9d393bac0ac028fa7)
+        ;
+
+        
+    
+    
+            var circle_marker_6b2b0797540ccbdad9aceaa7eef73c61 = L.circleMarker(
+                [33.96627573454433, -118.16672150026857],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5, "stroke": true, "weight": 3}
+            ).addTo(map_37afee73b19e61549648d5a9059fc38b);
+        
+    
+        var popup_5242ef17f777efd138916a26633f0c28 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_6dc09b705fd812da5821d5edd3ef7330 = $(`<div id="html_6dc09b705fd812da5821d5edd3ef7330" style="width: 100.0%; height: 100.0%;">Ciudad: Bell Gardens</div>`)[0];
+                popup_5242ef17f777efd138916a26633f0c28.setContent(html_6dc09b705fd812da5821d5edd3ef7330);
+            
+        
+
+        circle_marker_6b2b0797540ccbdad9aceaa7eef73c61.bindPopup(popup_5242ef17f777efd138916a26633f0c28)
+        ;
+
+        
+    
+    
+            var poly_line_54388b80edc6fbbeef8d9fda078c74ee = L.polyline(
+                [[48.77521044147183, -122.49675802940544], [48.55427529468533, -122.65294214207684]],
+                {"bubblingMouseEvents": true, "color": "red", "dashArray": "5, 5", "dashOffset": null, "fill": false, "fillColor": "red", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.8, "smoothFactor": 1.0, "stroke": true, "weight": 2.5}
+            ).addTo(map_37afee73b19e61549648d5a9059fc38b);
+        
+    
+        var popup_7f5d1c860dad343765efb12d6e30f16e = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_0e5e1a1a2a0e76df7e3a1eb2fcb60e17 = $(`<div id="html_0e5e1a1a2a0e76df7e3a1eb2fcb60e17" style="width: 100.0%; height: 100.0%;">Anterior: Bellingham -> San Juan Islands (27.1 km)</div>`)[0];
+                popup_7f5d1c860dad343765efb12d6e30f16e.setContent(html_0e5e1a1a2a0e76df7e3a1eb2fcb60e17);
+            
+        
+
+        poly_line_54388b80edc6fbbeef8d9fda078c74ee.bindPopup(popup_7f5d1c860dad343765efb12d6e30f16e)
+        ;
+
+        
+    
+    
+            var poly_line_51ac1e954d5915884a669a8fc806142e = L.polyline(
+                [[48.77521044147183, -122.49675802940544], [47.58481655943689, -122.39012385878914]],
+                {"bubblingMouseEvents": true, "color": "green", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "green", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.9, "smoothFactor": 1.0, "stroke": true, "weight": 3}
+            ).addTo(map_37afee73b19e61549648d5a9059fc38b);
+        
+    
+        var popup_5eda475c6f9f3a29e33a158eee05723d = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_c4685735c478a4d6769b5eafc06ce84a = $(`<div id="html_c4685735c478a4d6769b5eafc06ce84a" style="width: 100.0%; height: 100.0%;">Nuevo: Bellingham -> Seattle (132.6 km)</div>`)[0];
+                popup_5eda475c6f9f3a29e33a158eee05723d.setContent(html_c4685735c478a4d6769b5eafc06ce84a);
+            
+        
+
+        poly_line_51ac1e954d5915884a669a8fc806142e.bindPopup(popup_5eda475c6f9f3a29e33a158eee05723d)
+        ;
+
+        
+    
+    
+            var circle_marker_ab87d5e4c27c5add26fce32736b93c1f = L.circleMarker(
+                [48.77521044147183, -122.49675802940544],
+                {"bubblingMouseEvents": true, "color": "blue", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "blue", "fillOpacity": 0.9, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 5, "stroke": true, "weight": 3}
+            ).addTo(map_37afee73b19e61549648d5a9059fc38b);
+        
+    
+        var popup_3915b20ce9749810f14a0bbd1d9cb7e9 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_db5b342faf08cc3537c2f197d5ce1fa5 = $(`<div id="html_db5b342faf08cc3537c2f197d5ce1fa5" style="width: 100.0%; height: 100.0%;">Ciudad: Bellingham</div>`)[0];
+                popup_3915b20ce9749810f14a0bbd1d9cb7e9.setContent(html_db5b342faf08cc3537c2f197d5ce1fa5);
+            
+        
+
+        circle_marker_ab87d5e4c27c5add26fce32736b93c1f.bindPopup(popup_3915b20ce9749810f14a0bbd1d9cb7e9)
+        ;
+
+        
+    
+</script>
+</html>

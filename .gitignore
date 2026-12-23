@@ -1,5 +1,11 @@
-data/datos_historicos_*.csv
 __pycache__/
+*.pyc
 .pytest_cache/
 .ipynb_checkpoints/
-outputs/run_*.log
+.vscode/
+.env
+*.db
+datos_historicos_*.csv
+market_baselines.csv
+06_mapa_mapping.html
+**/outputs/run_*.log

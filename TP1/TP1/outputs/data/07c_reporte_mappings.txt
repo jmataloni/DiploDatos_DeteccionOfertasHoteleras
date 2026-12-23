@@ -1,0 +1,122 @@
+REPORTE DE MAPPINGS PROBLEMÁTICOS
+==========================================================================================
+
+DESTINO: San Juan Islands
+  Score: 0.38  |  CV: 0.33  |  Corr: -1.00
+  Ciudades: Bellingham, Anacortes
+  Precios: $54.89, $64.74
+  Ratio max/min: 1.18x
+  Candidatos: Chicago, Detroit, Mendocino
+
+DESTINO: Galveston
+  Score: 0.49  |  CV: 0.31  |  Corr: -0.58
+  Ciudades: Beaumont, Angleton
+  Precios: $34.57, $46.08
+  Ratio max/min: 1.33x
+  Candidatos: Sturgeon Bay, Lafayette, Denver
+
+DESTINO: Detroit
+  Score: 0.50  |  CV: 0.33  |  Corr: -0.49
+  Ciudades: Allen Park, Auburn Hills, Ann Arbor
+  Precios: $41.19, $55.44, $58.43
+  Ratio max/min: 1.42x
+  Candidatos: San Juan Islands, Chicago, Mendocino
+
+DESTINO: Phoenix
+  Score: 0.51  |  CV: 0.58  |  Corr: -0.22
+  Ciudades: Apache Junction, Avondale
+  Precios: $33.55, $62.08
+  Ratio max/min: 1.85x
+  Candidatos: Fort Worth, Chicago, San Juan Islands
+
+DESTINO: Hayward
+  Score: 0.52  |  CV: 0.41  |  Corr: -0.36
+  Ciudades: Altoona, Ashland
+  Precios: $33.77, $52.75
+  Ratio max/min: 1.56x
+  Candidatos: Portland, Wilmington, Omaha
+
+DESTINO: Florida
+  Score: 0.52  |  CV: 0.31  |  Corr: -0.46
+  Ciudades: Avon Park, Bartow
+  Precios: $46.67, $53.31
+  Ratio max/min: 1.14x
+  Candidatos: South Carolina, Washington DC, Oakland
+
+DESTINO: St Louis
+  Score: 0.52  |  CV: 0.33  |  Corr: -0.41
+  Ciudades: Belleville, Alton
+  Precios: $27.78, $45.66
+  Ratio max/min: 1.64x
+  Candidatos: Texas, Dallas, Galveston
+
+DESTINO: Fort Worth
+  Score: 0.53  |  CV: 0.49  |  Corr: -0.22
+  Ciudades: Alvarado, Arlington, Bedford
+  Precios: $25.97, $50.02, $95.48
+  Ratio max/min: 3.68x
+  Candidatos: Phoenix, Chicago, San Juan Islands
+
+DESTINO: Eugene
+  Score: 0.54  |  CV: 0.26  |  Corr: -0.44
+  Ciudades: Albany, Bandon
+  Precios: $44.71, $52.55
+  Ratio max/min: 1.18x
+  Candidatos: Oakland, Cleveland, Washington DC
+
+DESTINO: Lafayette
+  Score: 0.58  |  CV: 0.28  |  Corr: -0.25
+  Ciudades: Abbeville, Alexandria, Baton Rouge
+  Precios: $17.13, $33.88, $37.56
+  Ratio max/min: 2.19x
+  Candidatos: Sturgeon Bay, Denver, Galveston
+
+DESTINO: Western Norway
+  Score: 0.60  |  CV: 0.33  |  Corr: -0.11
+  Ciudades: Bartlett, Auburn
+  Precios: $68.19, $82.95
+  Ratio max/min: 1.22x
+  Candidatos: Astoria, Cambridge, Seattle
+
+DESTINO: Sturgeon Bay
+  Score: 0.60  |  CV: 0.23  |  Corr: -0.21
+  Ciudades: Antigo, Appleton
+  Precios: $33.35, $36.69
+  Ratio max/min: 1.10x
+  Candidatos: Lafayette, Denver, Galveston
+
+DESTINO: Anaheim & Buena Park
+  Score: 0.61  |  CV: 0.32  |  Corr: -0.06
+  Ciudades: Artesia, Anaheim, Arcadia, Bell Gardens, Azusa, Baldwin Park
+  Precios: $30.88, $40.07, $45.24, $46.24, $57.88, $63.07
+  Ratio max/min: 2.04x
+  Candidatos: Houston, Atlanta, New Hope
+
+DESTINO: Seattle
+  Score: 0.62  |  CV: 0.46  |  Corr: 0.10
+  Ciudades: Auburn, Bainbridge Island, Arlington, Bellevue
+  Precios: $49.61, $60.57, $69.60, $96.06
+  Ratio max/min: 1.94x
+  Candidatos: Western Norway, Astoria, Cambridge
+
+DESTINO: Dallas
+  Score: 0.62  |  CV: 0.47  |  Corr: 0.12
+  Ciudades: Athens, Allen, Addison
+  Precios: $20.18, $36.54, $45.03
+  Ratio max/min: 2.23x
+  Candidatos: St Louis, Texas, Galveston
+
+DESTINO: Aspen
+  Score: 0.62  |  CV: 0.28  |  Corr: -0.07
+  Ciudades: Basalt, Aspen
+  Precios: $109.15, $139.29
+  Ratio max/min: 1.28x
+  Candidatos: Seattle, Western Norway, Astoria
+
+DESTINO: Orlando
+  Score: 0.64  |  CV: 0.20  |  Corr: -0.12
+  Ciudades: Altamonte Springs, Apopka
+  Precios: $48.43, $53.10
+  Ratio max/min: 1.10x
+  Candidatos: Cleveland, Eugene, Oakland
+
