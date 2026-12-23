@@ -1,249 +1,70 @@
-# Grupo 2 — TP3: Algoritmo de detección de ofertas
-
-**Diplomatura en Ciencia de Datos · Mentoría ID90Travel 2026**
+# Proyecto final de la Diplomatura en Ciencia de Datos · Mentoría ID90Travel 2026
 
 **Autores: Jeremías Taran, Martín Gabriel Gómez, Jael Mataloni, Francisco Cisneros**
 
-## Notebook principal
+## El problema
+ 
+ID90Travel es una plataforma de viajes con tarifas preferenciales para empleados de aerolíneas y sus beneficiarios. El precio de un hotel cambia mucho según el destino, la época y la duración de la estadía, y el usuario no tiene una referencia para saber si lo que ve es una buena oportunidad.
+ 
+**Pregunta:** dado el precio de una búsqueda hotelera y la historia de su mercado, ¿es una oferta?
+ 
+Responderla implica resolver dos cosas: **contra qué comparar** (qué búsquedas forman un mismo mercado) y **cómo detectar** un precio inusualmente bajo sin datos que indiquen cuáles fueron ofertas reales.
+ 
+## Los datos
+ 
+Búsquedas hoteleras de 2024 y 2025, unos 5 millones de registros. Cada fila resume los precios de todos los hoteles mostrados en una búsqueda, no el de un hotel en particular.
+ 
+| Grupo | Variables principales |
+|---|---|
+| Destino | `city`, `state`, `country` |
+| Estadía | `date_start`, `date_end`, `nights` |
+| Viajeros | `number_of_adults`, `number_of_kids`, `number_of_rooms` |
+| Mercado | `avg_price_average` (precio), `count_repeated` (demanda), `avg_hotel_count` (oferta) |
+ 
+Los cerca de 26.000 nombres de ciudad se agrupan en destinos canónicos por cercanía geográfica.
 
-`grupo_02_tp3.ipynb`. Su gemelo en texto es `grupo_02_tp3.py` (jupytext).
 
-Es una lectura que muestra los resultados del dataset completo y corre rapido porque lee las tablas de `outputs/full/`, sin recalcular. El cálculo está en `src/hotel_deals/`.
+## Recorrido
 
-**Notebook auxiliar:** `anexo_tp3_pipeline_completo.ipynb` corre el pipeline completo (~30 min) y muestra todas las tablas.
+```mermaid
+flowchart LR
+  A[TP1<br>Exploración del mercado] --> B[TP2<br>Curación y definición de mercado] --> C[TP3<br>Detector de ofertas y API]
+```
 
-## Objetivo
+| Etapa | Contenido |
+|---|---|
+| [TP1: Exploración](TP1/) | Calidad de datos, mapeo geográfico de destinos y homogeneidad de precios |
+| [TP2: Curación](TP2/) | Limpieza, precio comparable, definición de mercado y comparación de detectores |
+| [TP3: Detección de ofertas](TP3/) | Detector híbrido con cascada de fallback, evaluación temporal, API con FastAPI y Docker |
 
-Implementar y evaluar un mecanismo que clasifique si un precio observado es inusualmente bajo para su contexto
----
+## Resultado
 
-## Resultado en una línea
+Un precio se marca como oferta si es anómalo para su mercado (`z_log < -0,875`) **y** está al menos 20% debajo de la mediana histórica.
 
-El **detector híbrido con cascada de fallback** ($z_{\log} < -0{,}875$ y descuento ≥ 20%, contra la historia 2024 del contexto) decide en el **98,9%** de las búsquedas de 2025 con **F1 = 0,795** (precision 0,745, recall 0,853, FPR 5,3%). Supera a un HistGradientBoosting con features exógenas (F1 0,783) y además es explicable y simple de operar. El detalle está en [`reporte_final.md`](reporte_final.md).
+Entrenando con 2024 y evaluando sobre 2025:
 
----
+| Precision | Recall | F1 | FPR |
+|---:|---:|---:|---:|
+| 0,745 | 0,853 | 0,795 | 0,053 |
 
-### Qué método elegimos y por qué
+En el benchmark de 450 casos del mentor: F1 0,785, recall 0,689, FPR 0,044. Detalle en el [reporte final](TP3/reporte_final.md).
 
-**Detector híbrido con cascada de fallback (algoritmo E).**
+## Una corrección importante
 
-- **Regla:** `is_deal = (z_log < -0.875) AND (1 - precio / mediana_contexto >= 0.20)`, con estadísticos calculados sobre la historia del contexto.
-- **Contexto:** `destino × mes × semana × estadía`
-- **Cascada:** si el contexto no tiene 30 búsquedas independientes, baja a niveles menos específicos: L2 destino×mes×estadía, L3 destino×mes, L4 destino×estadía, L5 destino y L6 país×mes×estadía. Si ninguno alcanza, responde `insufficient_data`.
+En TP1 y TP2 el precio `avg_price_average` se trató como el total de la estadía. Es una tarifa **por noche y por habitación**, así que se dividía de más y las estadías largas parecían más baratas. En el TP3 se unificó la unidad, se recalibró el umbral y se regeneraron los resultados ([detalle](TP3/correccion_unidad_precio.md)).
 
-Lo comparamos contra seis alternativas sobre el test temporal 2025:
-
-| Algoritmo | Precision | Recall | F1 | FPR | Cobertura |
-|---|---:|---:|---:|---:|---:|
-| A Naive aleatorio | 0,153 | 0,154 | 0,154 | 0,155 | 100% |
-| B Naive mediana −20% | 0,507 | 0,960 | 0,663 | 0,170 | 99,8% |
-| C Z-score gaussiano (docente) | 0,867 | 0,419 | 0,565 | 0,012 | 99,8% |
-| D Percentil 10 | 0,800 | 0,691 | 0,741 | 0,031 | 99,8% |
-| **E Híbrido + cascada (elegido)** | **0,745** | **0,853** | **0,795** | **0,053** | **99,8%** |
-| F HistGradientBoosting | 0,768 | 0,798 | 0,783 | 0,044 | 100% |
-| G Random Forest | 0,688 | 0,740 | 0,713 | 0,061 | 100% |
-
-Por qué E y no F (E tiene mayor F1; F tiene algo más de precision, menos FPR y gana al ponderar por demanda: 0,763 contra 0,748):
-- **Explicable.** Cada respuesta trae la mediana de referencia, el descuento, el $z_{\log}$ y el nivel de la cascada.
-- **Pocos datos de entrada.** Solo necesita los campos de la búsqueda. El ML usa `avg_hotel_count`, que no viene en la query.
-- **Fácil de mantener.** Se actualiza recalculando medianas, sin reentrenar.
-- **Responde bien** a los descuentos controlados.
-
-### Qué supuestos hace el algoritmo
-
-1. **Precio comparable.** El precio se compara en USD por habitación-noche-persona, igual que en el TP2.
-2. **Mercado comparable.** Un mercado comparable es el mismo destino canónico, mes, semana y tramo de estadía. Si no hay masa suficiente, un nivel más agregado es un sustituto razonable.
-3. **Soporte mínimo.** 30 **búsquedas independientes** (`n_records`) bastan para estimar mediana y dispersión. No se usa demanda ponderada: las repeticiones (`count_repeated`) no aportan información nueva.
-4. **Distribución log-normal.** El precio sigue una distribución aproximadamente log-normal dentro del contexto. Por eso el z se calcula en logaritmo.
-5. **Historia representativa.** La historia reciente representa el mercado futuro. Ese supuesto **falla parcialmente**: la deriva entre años es la principal fuente de error.
-
-### Cómo evaluamos sin etiquetas externas
-
-- **Split temporal.** Todo se ajusta con check-ins 2024: baselines, corte de outliers, encoders y modelos. Se evalúa sobre 2025.
-- **Etiqueta de referencia.** Es la regla del TP2 aplicada sobre la **distribución realizada del mercado 2025**, que ningún detector ve. La pregunta que se responde es si la historia anticipa qué precios resultan oferta.
-- **Control aleatorio.** Un split 80/20 dentro de 2024 da un F1 de 0,946 para E. Eso muestra cuánto infla la evaluación in-period.
-- **Casos sintéticos.** Precios fijados en factores de 0,3 a 1,5 de la mediana. La verdad queda definida por construcción.
-- **Test set compartido.** Lo evaluamos de punta a punta a través del servicio de la API.
-- **Anti-leakage.** `price_bucket` no entra al modelo ni al baseline. El ML no recibe mediana, z ni percentiles.
-
-### Qué sensibilidad tiene el resultado a la definición de mercado y contexto
-
-| Variante | F1 | Precision | Cobertura |
-|---|---:|---:|---:|
-| Cascada completa (elegida) | 0,795 | 0,745 | 99,8% |
-| Solo contexto TP2, sin fallback | 0,817 | 0,759 | **44,7%** |
-| Cascada sin semana del mes (*post-hoc*) | **0,805** | **0,761** | 99,8% |
-| Cascada sin nivel país | 0,792 | 0,742 | 94,3% |
-| Solo destino | 0,774 | 0,740 | 94,3% |
-| Soporte con `demand_weight ≥ 30` en vez de `n_records` | 0,776 | 0,718 | 100% |
-
-- **La estacionalidad y la estadía importan.** Usar solo el destino pierde unos 2 puntos de F1 y 5 puntos de cobertura.
-- **La semana del mes resta.** Con un año de historia, esa celda es demasiado chica y no generaliza al año siguiente. Lo detectamos mirando el test, así que se recomienda validarlo con datos nuevos antes de adoptarlo.
-- **Los umbrales de outliers casi no influyen.** Entre p99 y sin corte, el F1 varía unos 0,005. El corte p99.9 queda como definitivo.
-
-### Corrección post-devolución (unidad de precio y recalibración)
-
-La mediana para búsquedas de 2 adultos y 1 habitación casi no crece con la cantidad de noches ni con las habitaciones (muestra 300k):
-
-| Noches | 1 | 2 | 3 | 5 | 7 |
-|---|---:|---:|---:|---:|---:|
-| Mediana de `avg_price_average` (USD) | 138 | 153 | 177 | 193 | 208 |
-
-Eso confirma que `avg_price_average` es una **tarifa por noche por habitación**, mientras que la API recibe `price_total` como **total real de la estadía**. En la entrega original ambos lados dividían por `noches × habitaciones × personas`, lo que desinflaba los baselines de entrenamiento y hacía caer el recall cuando un cliente enviaba un total real (hallazgo H3 de la devolución del mentor).
-
-Se aplicaron los 6 pasos recomendados por la cátedra (detalle completo en [`correccion_unidad_precio.md`](correccion_unidad_precio.md)):
-
-- **Convención única (`price_std` = USD por habitación-noche-persona):**
-  - Entrenamiento (`avg_price_average` por noche y habitación): `price_std = avg_price_average / (adults + kids)`
-  - API (`price_total` total de la estadía): `price_std = price_total / (nights × rooms × (adults + kids))`
-- **Umbrales recalibrados** sobre validación ciega estratificada (criterio: máx. F1 con FPR ≤ 5%): `z_log < -0.875` y `descuento ≥ 20%` (`z_log < -1.0` queda como modo conservador con FPR 3,3%).
-- **Resultado en el benchmark robusto del mentor (450 casos etiquetados):** recall `0,389 → 0,622`, F1 `0,528 → 0,734`, precision `0,824 → 0,896`, FPR `0,056 → 0,048`, accuracy `0,722 → 0,820`. Estas cifras usan los artefactos de la muestra; con los del dataset completo dan recall `0,689`, F1 `0,785`, precision `0,912`, FPR `0,044` y accuracy `0,849`.
-
-**Otras limitaciones abiertas:**
-
-1. **No hay categoría de hotel.** El mercado mezcla hoteles económicos y de lujo, y eso infla la dispersión.
-2. **Hay deriva temporal.** Los baselines deberían recalcularse con ventana móvil; tener datos de más años también ayudaría.
-3. **La API sirve baselines de 2024**, para que el test set sea reevaluable sin fuga.
-
-## Conclusión
-
-Definimos una regla (z logarítmico más descuento mínimo), sobre un contexto con cascada de fallback, detecta ofertas en el año siguiente con F1 0,80 y cobertura del 99%. Supera en F1 a un modelo de boosting y es explicable y simple de operar. El cuello de botella ya no es el algoritmo sino **la definición de mercado**:
-- falta categoría de hotel;
-- los precios derivan entre años.
-
----
-
-## Cómo reproducir
-
-Requiere Python 3.10 o superior. Todos los comandos se corren desde esta carpeta.
+## Cómo ejecutar el detector
 
 ```bash
+cd TP3
 pip install -r requirements.txt
-
-# A) Muestra incluida (300k búsquedas, ~1,5 min)
-python scripts/run_pipeline.py
-
-# B) Dataset completo (~5,1 M búsquedas, ~30 min, ~5 GB RAM). Números oficiales del informe.
-#    Los CSV datos_historicos_*.csv van en data/ o en la carpeta indicada por HOTEL_DATA_DIR.
-HOTEL_DATA_DIR=/ruta/a/los/csv python scripts/run_pipeline.py --source full
-#    PowerShell:  $env:HOTEL_DATA_DIR="..\TP2_entrega\data"; python scripts/run_pipeline.py --source full
-
-# Notebook principal (lee outputs/full, o outputs/sample si no existe; corre en segundos)
-python -m jupytext --to ipynb grupo_02_tp3.py   # solo si se editó el .py
-python -m nbconvert --to notebook --execute --inplace grupo_02_tp3.ipynb
-
-# Anexo: corre el pipeline completo (usa "full" si encuentra los CSV; forzar muestra con TP3_SOURCE=sample)
-python -m nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=7200 anexo_tp3_pipeline_completo.ipynb
-
-# Tests (cascada, métricas, API, casos borde)
 python -m pytest -q tests
+docker build -t hotel-deals . && docker run -p 8000:8000 hotel-deals
+# Documentación de la API: http://localhost:8000/docs
 ```
 
-Cada corrida escribe:
+Los CSV históricos completos no se incluyen en el repositorio. Las instrucciones para reproducir los resultados están en el [README del TP3](TP3/README.md).
 
-| Ruta | Contenido |
-|---|---|
-| `outputs/<sample\|full>/` | Todas las tablas del informe: métricas, errores, sensibilidad, sintéticos, casos borde |
-| `outputs/<sample\|full>/figuras/` | Gráficos PNG del informe (también con `python -m hotel_deals.figures full`, con `src` en el `PYTHONPATH`) |
-| `artifacts/<sample\|full>/` | Baselines por nivel de cascada y `params.json` (lo que sirve la API) |
-| `data/test_set/test_set_<fuente>.csv` | Test set compartido en formato de query |
-
-## API y Docker
-
-```bash
-docker build -t hotel-deals-g2 .
-docker run -p 8000:8000 hotel-deals-g2
-# Documentación interactiva: http://localhost:8000/docs
-```
-
-Sin Docker: `uvicorn api.main:app --port 8000`. La API sirve `artifacts/full` si existe y, si no, `artifacts/sample`. Se puede forzar con `HOTEL_ARTIFACTS_DIR`.
-
-### Formato de query
-
-`POST /evaluate` (o `POST /evaluate/batch` con una lista):
-
-```json
-{
-  "city": "Orlando",
-  "state": "Florida",
-  "country": "United States",
-  "country_code": "US",
-  "date_start": "2025-07-10",
-  "nights": 3,
-  "adults": 2,
-  "kids": 0,
-  "rooms": 1,
-  "price_total": 150.0
-}
-```
-
-| Campo | Obligatorio | Descripción |
-|---|---|---|
-| `country_code` | sí | ISO-3166 alfa-2 |
-| `date_start` | sí | Check-in, formato `YYYY-MM-DD` |
-| `nights`, `adults` | sí | |
-| `price_total` | sí | Precio **TOTAL** de la estadía en USD (todas las noches y habitaciones). La API lo convierte a `price_std = price_total / (nights × rooms × (adults + kids))` |
-| `city`, `state`, `country` | no | Mejoran el mapping |
-| `kids` | no | Por defecto 0 |
-| `rooms` | no | Por defecto 1 |
-
-### Respuesta
-
-Esta es la respuesta real que devuelve la API con los artefactos corregidos:
-
-```json
-{
-  "decision": "deal",
-  "is_deal": true,
-  "price_std": 25.0,
-  "baseline_median": 54.2143,
-  "discount": 0.5389,
-  "z_log": -1.3063,
-  "baseline_level": "L1_dest_mes_semana_estadia",
-  "baseline_n_records": 173.0,
-  "destination_final": "663",
-  "destination_name": "Orlando",
-  "is_mapped": true,
-  "explanation": "Oferta: 25.00 USD por habitación-noche-persona está 54% debajo de la mediana de destino × mes × semana × estadía (54.21 USD, 173 búsquedas) y su z_log es -1.31 (umbral -0.875)."
-}
-```
-
-Con `price_total` igual a 210 (`price_std = 35`), el descuento es de 35% pero $z_{\log} = -0{,}80$, así que la decisión es `no_deal`. Con 450 (`price_std = 75`), también es `no_deal`. El campo `explanation` da el motivo en texto en todos los casos, incluidos `insufficient_data` e `invalid_price`.
-
-`decision` puede tomar estos valores:
-
-| Valor | Significado |
-|---|---|
-| `deal` / `no_deal` | El sistema decidió |
-| `insufficient_data` | No hay soporte en ningún nivel de la cascada |
-| `invalid_price` | Menos de 1 USD por habitación-noche-persona |
-| `invalid_input` | Noches fuera de 1–30, 0 habitaciones o 0 personas |
-
-## Estructura
-
-```text
-TP3_entrega/
-├── README.md                  este archivo
-├── reporte_final.md           síntesis ejecutiva
-├── grupo_02_tp3.ipynb / .py   notebook principal (ejecutado) + gemelo jupytext
-├── anexo_tp3_pipeline_completo.ipynb / .py   auxiliar: pipeline completo y tablas de detalle
-├── src/hotel_deals/
-│   ├── config.py              todas las decisiones fijas (umbrales, cascada, soporte)
-│   ├── data.py                carga, curación, outliers (WinsorCap ajustado en train)
-│   ├── geo.py                 mapping a destinos canónicos + fallback de ciudad
-│   ├── baselines.py           cascada de baselines por contexto
-│   ├── detectors.py           detectores A–E y etiqueta de referencia
-│   ├── ml.py                  HistGradientBoosting / RandomForest (features exógenas)
-│   ├── evaluation.py          métricas (incluye cobertura y FPR)
-│   ├── test_set.py            construcción del test set compartido
-│   ├── service.py             DealDetector: lo que usa la API (decisión + explicación)
-│   ├── figures.py             gráficos del informe a partir de outputs/
-│   └── pipeline.py            flujo completo
-├── api/main.py                FastAPI
-├── scripts/run_pipeline.py    CLI del pipeline
-├── tests/test_system.py       pytest
-├── data/                      mapping, muestra 300k, test_set/
-├── artifacts/                 baselines servidos por la API
-├── outputs/                   tablas generadas
-├── Dockerfile, requirements-api.txt (imagen) y requirements.txt (desarrollo)
-```
+## Origen del proyecto
+ 
+La consigna y el análisis exploratorio de referencia son del [repositorio de la mentoría](https://github.com/martinid90/id90-hotel-deals-analysis). Este repositorio contiene la solución desarrollada por el Grupo 2.
